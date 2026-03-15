@@ -1,0 +1,481 @@
+{
+  "migration_type": "sql_code_conversion",
+  "rules": [
+    {
+      "id": "MIG-SQL-001",
+      "question": "Are all sources and targets use the same core sql engine?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "semgrep",
+        "command_payload": "(SELECT|INSERT|UPDATE|DELETE|CREATE|hive|oracle|mysql|postgres)",
+        "target_files": ["**/*.sql", "**/*.py", "**/*.scala", "**/*.java"]
+      },
+      "low_complexity_criteria": "All sources and targets use the same core SQL engine with straightforward compatibility",
+      "moderate_complexity_criteria": "Mixed SQL engines requiring moderate translation and compatibility adjustments",
+      "high_complexity_criteria": "Different SQL engines requiring extensive conversion and revalidation",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-002",
+      "question": "If source and target using the same sql engine, do they have same version?",
+      "weight": 3.0,
+      "analysis_strategy": {
+        "tool": "semgrep",
+        "command_payload": "(SELECT|INSERT|UPDATE|DELETE|CREATE|hive|oracle|mysql|postgres)",
+        "target_files": ["**/*.sql", "**/*.py", "**/*.scala", "**/*.java"]
+      },
+      "low_complexity_criteria": "Same SQL engine version with minimal compatibility differences",
+      "moderate_complexity_criteria": "Mixed versions requiring moderate adjustments and validation",
+      "high_complexity_criteria": "Different versions with significant incompatibilities requiring major changes",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-003",
+      "question": "- Vendor specific syntax variations?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "semgrep",
+        "command_payload": "(\\.github|\\.gitlab|\\.circleci|jenkins|travis|github|gitlab)",
+        "target_files": ["**/*.sql", "**/*.py", "**/*.scala", "**/*.java"]
+      },
+      "low_complexity_criteria": "Minimal vendor-specific syntax; mostly ANSI-compliant SQL",
+      "moderate_complexity_criteria": "Moderate vendor-specific syntax requiring some rewrites",
+      "high_complexity_criteria": "Extensive vendor-specific syntax requiring major query rewrites",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-004",
+      "question": "- Data types and their property variations such as format, length, defaults etc.?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(def |class |import |function |var |const |public )",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Minimal data type variations with standard formats, lengths, and defaults",
+      "moderate_complexity_criteria": "Moderate data type variations requiring some conversions and adjustments",
+      "high_complexity_criteria": "Extensive data type variations requiring complex conversions and validation",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-005",
+      "question": "- Procedural code such as - functions, stored procedures, triggers, annonymous blocks?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(CREATE FUNCTION|CREATE PROCEDURE|TRIGGER|DECLARE|BEGIN.*END)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Minimal procedural code with few functions or triggers",
+      "moderate_complexity_criteria": "Moderate procedural code requiring some refactoring",
+      "high_complexity_criteria": "Extensive procedures, triggers, or anonymous blocks requiring significant rewrite",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-006",
+      "question": "Is there any test environment readily available to be used to test migrated queries as well as data validation?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Test environment available for migrated query validation with minimal setup",
+      "moderate_complexity_criteria": "No dedicated environment, but can be provisioned via existing IaC with moderate effort",
+      "high_complexity_criteria": "No test environment; infrastructure must be built from scratch",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-007",
+      "question": "Are there enough data for testing and validation?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Sufficient representative test data available for validation",
+      "moderate_complexity_criteria": "Partial data exists; requires import, masking, or moderate preparation",
+      "high_complexity_criteria": "No test data available; must generate synthetic data",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-008",
+      "question": "What would be the process of query testing using application?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Automated query testing integrated with CI/CD pipelines",
+      "moderate_complexity_criteria": "Partially manual testing with some automation in place",
+      "high_complexity_criteria": "Manual testing only, requiring significant process improvement",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-009",
+      "question": "How heavily does the code rely on Hive-specific syntax?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "semgrep",
+        "command_payload": "(\\.github|\\.gitlab|\\.circleci|jenkins|travis|github|gitlab)",
+        "target_files": ["**/*.sql", "**/*.py", "**/*.scala", "**/*.java"]
+      },
+      "low_complexity_criteria": "ANSI-compliant SQL with minimal Hive-specific extensions",
+      "moderate_complexity_criteria": "Some Hive-specific syntax requiring moderate conversion",
+      "high_complexity_criteria": "Deeply Hive-specific SQL requiring extensive rewrite",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-010",
+      "question": "Use of LATERAL VIEW, EXPLODE, complex UDTFs?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(def |class |import |function |var |const |public )",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "No use of LATERAL VIEW, EXPLODE, or complex UDTFs",
+      "moderate_complexity_criteria": "Limited use of LATERAL VIEW or EXPLODE with manageable conversion",
+      "high_complexity_criteria": "Extensive use of complex UDTFs requiring significant rewrite",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-011",
+      "question": "Are Hive built-in functions ANSI-compatible?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "semgrep",
+        "command_payload": "(SELECT|INSERT|UPDATE|DELETE|CREATE|hive|oracle|mysql|postgres)",
+        "target_files": ["**/*.sql", "**/*.py", "**/*.scala", "**/*.java"]
+      },
+      "low_complexity_criteria": "Hive built-in functions fully ANSI-compatible with minimal changes needed",
+      "moderate_complexity_criteria": "Mostly ANSI-compatible with some incompatible functions requiring updates",
+      "high_complexity_criteria": "Largely incompatible functions requiring extensive replacements",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-012",
+      "question": "Are Hive UDFs used?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "semgrep",
+        "command_payload": "(CREATE FUNCTION|SERDE|ROW FORMAT|STORED AS|hive\\.exec)",
+        "target_files": ["**/*.sql", "**/*.py", "**/*.scala", "**/*.java"]
+      },
+      "low_complexity_criteria": "No Hive UDFs used, straightforward migration to standard SQL",
+      "moderate_complexity_criteria": "Few Hive UDFs requiring moderate conversion",
+      "high_complexity_criteria": "Many Hive UDFs requiring extensive custom development",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-013",
+      "question": "Are UDFs portable to Spark SQL / DBSQL?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "semgrep",
+        "command_payload": "(SELECT|INSERT|UPDATE|DELETE|CREATE|hive|oracle|mysql|postgres)",
+        "target_files": ["**/*.sql", "**/*.py", "**/*.scala", "**/*.java"]
+      },
+      "low_complexity_criteria": "UDFs are portable to Spark SQL/DBSQL with minimal changes",
+      "moderate_complexity_criteria": "Partial portability requiring moderate refactoring",
+      "high_complexity_criteria": "Not portable; UDFs require major rewrite",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-014",
+      "question": "Are UDFs deterministic and side-effect free?",
+      "weight": 3.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(random|time|datetime|uuid|seed|nondet)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "UDFs are deterministic and side-effect free",
+      "moderate_complexity_criteria": "Mostly deterministic with few non-deterministic cases",
+      "high_complexity_criteria": "Non-deterministic or side-effecting UDFs requiring extensive refactoring",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-015",
+      "question": "Use of Hive-specific data types (MAP/ARRAY/STRUCT quirks)?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "semgrep",
+        "command_payload": "(\\.github|\\.gitlab|\\.circleci|jenkins|travis|github|gitlab)",
+        "target_files": ["**/*.sql", "**/*.py", "**/*.scala", "**/*.java"]
+      },
+      "low_complexity_criteria": "Minimal use of Hive-specific data types with straightforward conversions",
+      "moderate_complexity_criteria": "Some Hive-specific types requiring moderate conversion effort",
+      "high_complexity_criteria": "Extensive Hive-specific types with complex conversion requirements",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-016",
+      "question": "How is Spark SQL invoked?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "semgrep",
+        "command_payload": "(SELECT|INSERT|UPDATE|DELETE|CREATE|hive|oracle|mysql|postgres)",
+        "target_files": ["**/*.sql", "**/*.py", "**/*.scala", "**/*.java"]
+      },
+      "low_complexity_criteria": "Spark SQL invoked centrally via shared libraries or standardized interfaces",
+      "moderate_complexity_criteria": "Mixed invocation patterns with some standardization and some ad-hoc usage",
+      "high_complexity_criteria": "Ad hoc Spark SQL invocations scattered throughout codebase",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-017",
+      "question": "Ratio of SQL vs DataFrame API logic?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "semgrep",
+        "command_payload": "(SELECT|INSERT|UPDATE|DELETE|CREATE|hive|oracle|mysql|postgres)",
+        "target_files": ["**/*.sql", "**/*.py", "**/*.scala", "**/*.java"]
+      },
+      "low_complexity_criteria": "Mostly SQL with limited DataFrame logic, straightforward migration",
+      "moderate_complexity_criteria": "Mixed SQL and DataFrame logic requiring moderate refactoring",
+      "high_complexity_criteria": "SQL tightly interwoven with DataFrame logic requiring complex refactoring",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-018",
+      "question": "Is SQL dynamically generated?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "semgrep",
+        "command_payload": "(SELECT|INSERT|UPDATE|DELETE|CREATE|hive|oracle|mysql|postgres)",
+        "target_files": ["**/*.sql", "**/*.py", "**/*.scala", "**/*.java"]
+      },
+      "low_complexity_criteria": "No dynamic SQL generation; queries are static and predictable",
+      "moderate_complexity_criteria": "Some dynamic SQL generation requiring moderate review",
+      "high_complexity_criteria": "Heavily dynamic SQL generation requiring extensive analysis and rewrite",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-019",
+      "question": "SQL compliant with ANSI standards?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "semgrep",
+        "command_payload": "(SELECT|INSERT|UPDATE|DELETE|CREATE|hive|oracle|mysql|postgres)",
+        "target_files": ["**/*.sql", "**/*.py", "**/*.scala", "**/*.java"]
+      },
+      "low_complexity_criteria": "Fully ANSI-compliant SQL with minimal engine-specific deviations",
+      "moderate_complexity_criteria": "Mostly ANSI-compliant with some extensions requiring adjustment",
+      "high_complexity_criteria": "Poor ANSI compliance with significant engine-specific syntax",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-020",
+      "question": "Use of Spark-specific SQL extensions?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "semgrep",
+        "command_payload": "(\\.github|\\.gitlab|\\.circleci|jenkins|travis|github|gitlab)",
+        "target_files": ["**/*.sql", "**/*.py", "**/*.scala", "**/*.java"]
+      },
+      "low_complexity_criteria": "No Spark-specific SQL extensions used; standard SQL patterns only",
+      "moderate_complexity_criteria": "Some Spark-specific extensions requiring moderate conversion",
+      "high_complexity_criteria": "Many Spark-specific extensions requiring significant rewrite",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-021",
+      "question": "Reliance on Spark execution quirks?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(def |class |import |function |var |const |public )",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "No reliance on Spark execution quirks; behavior is predictable",
+      "moderate_complexity_criteria": "Some reliance on Spark-specific behavior requiring adjustments",
+      "high_complexity_criteria": "Strong reliance on Spark execution quirks requiring extensive rework",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-022",
+      "question": "Use of Spark-only SQL functions?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "semgrep",
+        "command_payload": "(SELECT|INSERT|UPDATE|DELETE|CREATE|hive|oracle|mysql|postgres)",
+        "target_files": ["**/*.sql", "**/*.py", "**/*.scala", "**/*.java"]
+      },
+      "low_complexity_criteria": "No Spark-only SQL functions; standard functions used",
+      "moderate_complexity_criteria": "Some Spark-only functions requiring moderate conversion",
+      "high_complexity_criteria": "Extensive Spark-only functions requiring significant rewrite",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-023",
+      "question": "Use of lambda functions or higher-order SQL?",
+      "weight": 3.0,
+      "analysis_strategy": {
+        "tool": "semgrep",
+        "command_payload": "(SELECT|INSERT|UPDATE|DELETE|CREATE|hive|oracle|mysql|postgres)",
+        "target_files": ["**/*.sql", "**/*.py", "**/*.scala", "**/*.java"]
+      },
+      "low_complexity_criteria": "No lambda functions or higher-order SQL constructs used",
+      "moderate_complexity_criteria": "Limited higher-order SQL usage requiring moderate translation",
+      "high_complexity_criteria": "Heavy use of lambda or higher-order functions requiring significant rewrite",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-024",
+      "question": "Use of non-deterministic functions (rand, current_timestamp)?",
+      "weight": 3.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(CREATE FUNCTION|CREATE PROCEDURE|TRIGGER|DECLARE|BEGIN.*END)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Rare use of non-deterministic functions; minimal impact on migration",
+      "moderate_complexity_criteria": "Some non-deterministic functions requiring moderate review",
+      "high_complexity_criteria": "Frequent non-deterministic functions requiring significant redesign",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-025",
+      "question": "Queries optimized for Spark execution?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(def |class |import |function |var |const |public )",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Queries are optimized for Spark execution with good performance practices",
+      "moderate_complexity_criteria": "Partially optimized queries with some performance gaps",
+      "high_complexity_criteria": "Queries not optimized for Spark execution, requiring extensive tuning",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-026",
+      "question": "Compatible with target Spark version?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(from pyspark|import spark|pyspark|spark-core|spark-sql)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Fully compatible with target Spark version with minimal changes",
+      "moderate_complexity_criteria": "Minor fixes required for compatibility with target Spark version",
+      "high_complexity_criteria": "Major rewrite required to run on target Spark version",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-027",
+      "question": "Uses deprecated Spark SQL features?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "semgrep",
+        "command_payload": "(SELECT|INSERT|UPDATE|DELETE|CREATE|hive|oracle|mysql|postgres)",
+        "target_files": ["**/*.sql", "**/*.py", "**/*.scala", "**/*.java"]
+      },
+      "low_complexity_criteria": "No deprecated Spark SQL features used",
+      "moderate_complexity_criteria": "Few deprecated features requiring moderate updates",
+      "high_complexity_criteria": "Many deprecated features requiring extensive rewrite",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SQL-028",
+      "question": "Can queries migrate with syntax changes only?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "semgrep",
+        "command_payload": "(def |class |import |function |var |const |public )",
+        "target_files": ["**/*.sql", "**/*.py", "**/*.scala", "**/*.java"]
+      },
+      "low_complexity_criteria": "Most queries migrate with syntax changes only and minimal logic updates",
+      "moderate_complexity_criteria": "Some queries require logic changes in addition to syntax updates",
+      "high_complexity_criteria": "Few queries can migrate with syntax-only changes; major rewrites required",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    }
+  ]
+}

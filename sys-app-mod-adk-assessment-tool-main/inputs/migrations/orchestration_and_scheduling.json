@@ -1,0 +1,285 @@
+{
+  "migration_type": "orchestration_and_scheduling",
+  "rules": [
+    {
+      "id": "MIG-ORC-001",
+      "question": "Which orchestration or scheduling tools are currently used?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(DAG|dag|airflow|oozie|workflow|schedule|@dag|from airflow)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Standard modern orchestrators like Databricks Jobs, Apache Airflow 2.x, or Azure Data Factory - straightforward migration to managed services",
+      "moderate_complexity_criteria": "Mixed or older versions like Oozie or legacy Airflow versions requiring some refactoring but with clear migration paths",
+      "high_complexity_criteria": "Custom proprietary orchestration frameworks requiring extensive rewriting and specialized migration expertise",
+      "scoring_mapping": { "if_found": 1.0, "if_not_found": 0.0 }
+    },
+    {
+      "id": "MIG-ORC-002",
+      "question": "What infrastructure the orchestration tools and required services are running on?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(DAG|dag|airflow|oozie|workflow|schedule|@dag|from airflow)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Simple cloud-based infrastructure with straightforward managed services, minimal deployment complexity and coordination needs",
+      "moderate_complexity_criteria": "Mixed cloud and on-premise infrastructure requiring some coordination between different deployment targets and moderate setup effort",
+      "high_complexity_criteria": "Complex on-premise and proprietary third-party infrastructure requiring extensive configuration, specialized expertise, and intricate setup procedures",
+      "scoring_mapping": { "if_found": 1.0, "if_not_found": 0.0 }
+    },
+    {
+      "id": "MIG-ORC-003",
+      "question": "Where is the metadata database/files hosted?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(def |class |import |function |var |const |public )",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Simple cloud database solution with native storage capabilities, straightforward migration with minimal data transformation",
+      "moderate_complexity_criteria": "Local or self-managed database with moderate custom configuration or partially automated migration requirements",
+      "high_complexity_criteria": "File-based metadata storage with complex custom structures and extensive migration complexity requiring manual transformation",
+      "scoring_mapping": { "if_found": 1.0, "if_not_found": 0.0 }
+    },
+    {
+      "id": "MIG-ORC-004",
+      "question": "Are multiple schedulers used across workloads or environments?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(DAG|dag|airflow|oozie|workflow|schedule|@dag|from airflow)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Single standardized scheduler implementation across all environments, simple to maintain and migrate consistently",
+      "moderate_complexity_criteria": "Few different schedulers with some overlapping functionality, moderate consolidation effort required",
+      "high_complexity_criteria": "Many complex scheduler implementations scattered across workloads and environments, extensive consolidation and coordination needed",
+      "scoring_mapping": { "if_found": 1.0, "if_not_found": 0.0 }
+    },
+    {
+      "id": "MIG-ORC-005",
+      "question": "What versions of orchestration tools are in use (e.g., Airflow version)?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(DAG|dag|airflow|oozie|workflow|schedule|@dag|from airflow)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Current stable and actively supported versions with clear upgrade paths and vendor support",
+      "moderate_complexity_criteria": "Mixed versions with some legacy and some current versions requiring coordination and staggered migration",
+      "high_complexity_criteria": "Legacy or end-of-life versions lacking vendor support, extensive refactoring required for modern platform",
+      "scoring_mapping": { "if_found": 1.0, "if_not_found": 0.0 }
+    },
+    {
+      "id": "MIG-ORC-006",
+      "question": "Are schedulers managed services or self-hosted?",
+      "weight": 3.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(DAG|dag|airflow|oozie|workflow|schedule|@dag|from airflow)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Fully managed cloud-based scheduler service with minimal operational overhead and straightforward migration",
+      "moderate_complexity_criteria": "Mixed managed and self-hosted implementations requiring some infrastructure coordination during transition",
+      "high_complexity_criteria": "Fully self-hosted with extensive operational complexity, custom infrastructure management, and intricate deployment procedures",
+      "scoring_mapping": { "if_found": 1.0, "if_not_found": 0.0 }
+    },
+    {
+      "id": "MIG-ORC-007",
+      "question": "Are scheduler configurations version-controlled?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(DAG|dag|airflow|oozie|workflow|schedule|@dag|from airflow)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "All scheduler configurations are fully version-controlled with clear change tracking and audit trails",
+      "moderate_complexity_criteria": "Some configurations are version-controlled, but partial manual or undocumented changes exist",
+      "high_complexity_criteria": "Configuration management is not version-controlled, changes are manual and undocumented with no audit trail",
+      "scoring_mapping": { "if_found": 1.0, "if_not_found": 0.0 }
+    },
+    {
+      "id": "MIG-ORC-008",
+      "question": "Does orchestration tools require integration with third-party tools or use external hooks?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(DAG|dag|airflow|oozie|workflow|schedule|@dag|from airflow)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "No external tool integrations or hooks required, straightforward execution model with minimal dependencies",
+      "moderate_complexity_criteria": "Few external tool integrations with moderate complexity and manageable dependencies",
+      "high_complexity_criteria": "Many complex custom integrations and external hooks requiring advanced orchestration logic and extensive coordination",
+      "scoring_mapping": { "if_found": 1.0, "if_not_found": 0.0 }
+    },
+    {
+      "id": "MIG-ORC-009",
+      "question": "How are workflows defined (code-based DAGs, XML, UI-driven, scripts)?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(DAG|dag|airflow|oozie|workflow|schedule|@dag|from airflow)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Code-based DAG definitions with standard frameworks, straightforward migration to modern orchestrators",
+      "moderate_complexity_criteria": "Mixed definition approaches including code, XML, and UI components requiring some refactoring",
+      "high_complexity_criteria": "UI-driven or custom script-based workflow definitions requiring extensive rewriting and manual conversion",
+      "scoring_mapping": { "if_found": 1.0, "if_not_found": 0.0 }
+    },
+    {
+      "id": "MIG-ORC-010",
+      "question": "Are workflows modular or monolithic?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(^package|^import|^class|^def|from.*import)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Modular workflow design with clear separation of concerns and reusable components, straightforward to migrate",
+      "moderate_complexity_criteria": "Partially modular with some monolithic sections and overlapping functionality",
+      "high_complexity_criteria": "Monolithic workflow implementations with tangled dependencies and extensive refactoring required",
+      "scoring_mapping": { "if_found": 1.0, "if_not_found": 0.0 }
+    },
+    {
+      "id": "MIG-ORC-011",
+      "question": "How complex are custom operators or hooks compared to standard ones?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(def |class |import |function |var |const |public )",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Simple wrapper operators with minimal custom logic, straightforward reuse in target platform",
+      "moderate_complexity_criteria": "Moderate complexity operators with some custom business logic requiring partial refactoring",
+      "high_complexity_criteria": "Heavy complex custom operators with extensive business logic requiring significant rewriting",
+      "scoring_mapping": { "if_found": 1.0, "if_not_found": 0.0 }
+    },
+    {
+      "id": "MIG-ORC-012",
+      "question": "Are sensors used efficiently or as blocking constructs?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(\\.github|\\.gitlab|\\.circleci|jenkins|travis|github|gitlab)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Efficient sensor usage with event-driven patterns, minimal blocking behavior",
+      "moderate_complexity_criteria": "Mixed sensor usage with some blocking constructs and partial inefficiencies",
+      "high_complexity_criteria": "Heavy blocking sensor patterns that halt execution flow with extensive refactoring needed",
+      "scoring_mapping": { "if_found": 1.0, "if_not_found": 0.0 }
+    },
+    {
+      "id": "MIG-ORC-013",
+      "question": "Are hard-coded waits, sleeps, or time-based assumptions used?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(def |class |import |function |var |const |public )",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "No hard-coded waits or time-based assumptions, using modern event-driven patterns throughout",
+      "moderate_complexity_criteria": "Few hard-coded delays, mostly using proper timeouts and some legacy patterns",
+      "high_complexity_criteria": "Common hard-coded waits and sleep statements with many time-based assumptions throughout workflows",
+      "scoring_mapping": { "if_found": 1.0, "if_not_found": 0.0 }
+    },
+    {
+      "id": "MIG-ORC-014",
+      "question": "Are retries and timeouts explicitly configured?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(\\.github|\\.gitlab|\\.circleci|jenkins|travis|github|gitlab)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Fully configured retries and timeouts with clear policies and monitoring, straightforward validation",
+      "moderate_complexity_criteria": "Partial configuration of retries and timeouts with some inconsistent policies",
+      "high_complexity_criteria": "Not configured or highly inconsistent retry and timeout behavior requiring extensive refactoring",
+      "scoring_mapping": { "if_found": 1.0, "if_not_found": 0.0 }
+    },
+    {
+      "id": "MIG-ORC-015",
+      "question": "Are backfills supported natively by the scheduler?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(DAG|dag|airflow|oozie|workflow|schedule|@dag|from airflow)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Native backfill support with built-in capabilities, straightforward historical data processing",
+      "moderate_complexity_criteria": "Partial backfill support with some manual workarounds",
+      "high_complexity_criteria": "Manual backfill processes requiring custom scripting and extensive effort",
+      "scoring_mapping": { "if_found": 1.0, "if_not_found": 0.0 }
+    },
+    {
+      "id": "MIG-ORC-016",
+      "question": "Are upstream data sources explicitly modeled in the scheduler?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(DAG|dag|airflow|oozie|workflow|schedule|@dag|from airflow)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Explicit upstream data source modeling with clear dependency declarations",
+      "moderate_complexity_criteria": "Partial upstream source modeling with some implicit dependencies",
+      "high_complexity_criteria": "Implicit data source dependencies not captured in scheduler, extensive discovery required",
+      "scoring_mapping": { "if_found": 1.0, "if_not_found": 0.0 }
+    },
+    {
+      "id": "MIG-ORC-017",
+      "question": "Are there implicit dependencies not captured in the scheduler?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(DAG|dag|airflow|oozie|workflow|schedule|@dag|from airflow)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "No implicit dependencies, all relationships are explicitly defined and captured",
+      "moderate_complexity_criteria": "Few implicit dependencies with manageable discovery and refactoring effort",
+      "high_complexity_criteria": "Many undocumented and implicit dependencies requiring extensive discovery and refactoring",
+      "scoring_mapping": { "if_found": 1.0, "if_not_found": 0.0 }
+    },
+    {
+      "id": "MIG-ORC-018",
+      "question": "Are manual triggers or overrides common?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(CREATE FUNCTION|CREATE PROCEDURE|TRIGGER|DECLARE|BEGIN.*END)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Minimal manual intervention, automated scheduling dominates with rare override needs",
+      "moderate_complexity_criteria": "Some manual triggers and overrides for specific scenarios",
+      "high_complexity_criteria": "Common manual triggers and overrides indicating weak automation and process control",
+      "scoring_mapping": { "if_found": 1.0, "if_not_found": 0.0 }
+    },
+    {
+      "id": "MIG-ORC-019",
+      "question": "Are production issues resolved through scheduler changes or code changes?",
+      "weight": 3.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(DAG|dag|airflow|oozie|workflow|schedule|@dag|from airflow)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Proper code fixes for issues with clean separation of concerns",
+      "moderate_complexity_criteria": "Mixed approach with some scheduler hacks for urgent issues and proper fixes",
+      "high_complexity_criteria": "Production issues commonly resolved through scheduler configuration hacks rather than code fixes",
+      "scoring_mapping": { "if_found": 1.0, "if_not_found": 0.0 }
+    },
+    {
+      "id": "MIG-ORC-020",
+      "question": "Are workflows consistent across dev, test, and prod?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Fully consistent workflow configurations across all environments with minimal drift",
+      "moderate_complexity_criteria": "Minor configuration drift between environments with manageable differences",
+      "high_complexity_criteria": "Significant drift with different workflow behaviors across dev, test, and production",
+      "scoring_mapping": { "if_found": 1.0, "if_not_found": 0.0 }
+    }
+  ]
+}

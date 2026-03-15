@@ -1,0 +1,447 @@
+{
+  "migration_type": "code_conversion",
+  "rules": [
+    {
+      "id": "MIG-COD-001",
+      "question": "What programming languages are used across the workload?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(^from pyspark|^import|^package|^class|^def|class.*{|def )",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Single modern standardized language with straightforward migration path and strong community support",
+      "moderate_complexity_criteria": "Mixed 2-3 languages requiring moderate translation effort with some legacy components",
+      "high_complexity_criteria": "Many languages with heavy legacy or niche language usage requiring extensive custom conversion logic",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-002",
+      "question": "How many distinct code repositories exist?",
+      "weight": 3.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(\\.git|submodule|workspace|settings\\.gradle|\\.gitmodules)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Single consolidated repository with straightforward structure and minimal fragmentation",
+      "moderate_complexity_criteria": "Few repositories requiring some coordination effort and moderate dependency management",
+      "high_complexity_criteria": "Many fragmented repositories with complex cross-dependencies and extensive consolidation effort needed",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-003",
+      "question": "Are Spark jobs implemented consistently?",
+      "weight": 3.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(class.*Spark|def main|SparkSession|spark\\.read|spark\\.write)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Standardized Spark job implementations with consistent patterns across the workload",
+      "moderate_complexity_criteria": "Mixed implementation styles with some standardization and moderate refactoring needed",
+      "high_complexity_criteria": "Ad hoc implementations with inconsistent patterns requiring extensive rewriting and standardization",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-004",
+      "question": "Is code modularized?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(^package|^import|^class|^def|from.*import)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Highly modular code with clear separation of concerns and reusable components",
+      "moderate_complexity_criteria": "Partially modular with some monolithic sections and overlapping functionality",
+      "high_complexity_criteria": "Monolithic codebase with tangled dependencies requiring extensive refactoring",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-005",
+      "question": "Which Spark APIs are used?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(RDD|rdd\\.|DataFrame|from pyspark|\\.map\\(|\\.filter\\()",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "SQL and DataFrame APIs exclusively, straightforward migration to modern Spark versions",
+      "moderate_complexity_criteria": "Mixed API usage with both high-level and lower-level constructs requiring moderate refactoring",
+      "high_complexity_criteria": "RDD-heavy implementation with extensive low-level API usage requiring complex conversion logic",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-006",
+      "question": "Is spark.sql()used predominantly?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "semgrep",
+        "command_payload": "(spark\\.sql|sqlContext|HiveContext|SELECT|CREATE TABLE)",
+        "target_files": ["**/*.sql", "**/*.py", "**/*.scala", "**/*.java"]
+      },
+      "low_complexity_criteria": "Predominantly SQL-based queries with straightforward optimization and migration paths",
+      "moderate_complexity_criteria": "Mixed SQL and programmatic approaches requiring some reconciliation",
+      "high_complexity_criteria": "Rarely uses SQL with heavy procedural logic requiring extensive refactoring",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-007",
+      "question": "Are UDFs used extensively?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@udf|udf\\(|registerFunction|def.*udf|register_udf)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Rare UDF usage with minimal custom functions, straightforward standard library reliance",
+      "moderate_complexity_criteria": "Some UDF usage with moderate custom logic requiring partial refactoring",
+      "high_complexity_criteria": "Extensive custom UDF implementations requiring significant rewriting and testing",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-008",
+      "question": "Are UDFs SQL-compatible?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "semgrep",
+        "command_payload": "(sql_type|returnType|return_type|@F\\.udf|sql\\()",
+        "target_files": ["**/*.sql", "**/*.py", "**/*.scala", "**/*.java"]
+      },
+      "low_complexity_criteria": "Fully SQL-compatible UDFs with standard return types and straightforward migration",
+      "moderate_complexity_criteria": "Mixed SQL and JVM-specific UDFs requiring some refactoring for compatibility",
+      "high_complexity_criteria": "JVM-heavy UDFs with complex language bindings and extensive custom logic requiring major rewriting",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-009",
+      "question": "Are UDFs deterministic?",
+      "weight": 3.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(random|time|datetime|uuid|seed|nondet)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "UDFs are deterministic with predictable outputs and no non-deterministic dependencies",
+      "moderate_complexity_criteria": "Mostly deterministic with few non-deterministic patterns requiring minor fixes",
+      "high_complexity_criteria": "Non-deterministic UDFs with random generation or time-dependent logic requiring extensive refactoring",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-010",
+      "question": "Coupled to YARN/HDFS/local disk?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(hdfs|yarn|mapreduce|hadoop|conf\\.set|getConf)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Decoupled from YARN/HDFS with portable distributed code patterns",
+      "moderate_complexity_criteria": "Some coupling to YARN/HDFS requiring partial abstraction during migration",
+      "high_complexity_criteria": "Strong coupling to YARN/HDFS infrastructure requiring extensive refactoring for cloud compatibility",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-011",
+      "question": "Hadoop config file dependencies?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(hadoop\\.conf|core-site|hive-site|mapred-site|\\.xml)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "No dependencies on Hadoop configuration files, straightforward environment compatibility",
+      "moderate_complexity_criteria": "Some configuration file dependencies requiring moderate refactoring for new platform",
+      "high_complexity_criteria": "Heavy reliance on Hadoop config files requiring extensive environment-specific modifications",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-012",
+      "question": "Local disk or cluster state used?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(tempdir|localdir|_temporary|\\.write|saveAsText|persist)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "No local disk or cluster-local state used, fully distributed and stateless design",
+      "moderate_complexity_criteria": "Limited local state with some temporary files requiring manageable refactoring",
+      "high_complexity_criteria": "Extensive local disk dependencies requiring major architectural changes for cloud migration",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-013",
+      "question": "Hive UDFs or SerDes used?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "semgrep",
+        "command_payload": "(CREATE FUNCTION|SERDE|ROW FORMAT|STORED AS|hive\\.exec)",
+        "target_files": ["**/*.sql", "**/*.py", "**/*.scala", "**/*.java"]
+      },
+      "low_complexity_criteria": "No Hive UDFs or SerDes used, straightforward compatibility with modern platforms",
+      "moderate_complexity_criteria": "Few Hive-specific functions requiring moderate conversion to standard SQL equivalents",
+      "high_complexity_criteria": "Many custom Hive UDFs and SerDes requiring extensive custom development and testing",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-014",
+      "question": "Which Spark versions are currently used?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(from pyspark|import spark|pyspark|spark-core|spark-sql)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Current Spark 3.x versions with modern features and clear upgrade paths",
+      "moderate_complexity_criteria": "Spark 2.x requiring moderate version upgrades with some API changes",
+      "high_complexity_criteria": "Pre-2.x Spark versions with extensive deprecated APIs requiring significant rewriting",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-015",
+      "question": "Which Python versions are used?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(python|python3|py3|print\\(|from __future__)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Supported Python 3.x versions with active community support and modern tooling",
+      "moderate_complexity_criteria": "Mixed Python 2 and 3 code requiring moderate refactoring and migration",
+      "high_complexity_criteria": "End-of-life Python versions requiring extensive modernization and compatibility fixes",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-016",
+      "question": "Which Scala versions are used?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(\\.scala$|object |class |trait |import scala)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Scala 2.12+ with modern language features and compatible library ecosystem",
+      "moderate_complexity_criteria": "Mixed Scala versions requiring some cross-version compatibility management",
+      "high_complexity_criteria": "Legacy Scala 2.10/2.11 requiring extensive dependency updates and code modernization",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-017",
+      "question": "Are there multiple runtime versions across workloads?",
+      "weight": 3.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(def |class |import |function |var |const |public )",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Single standardized runtime version across all workloads, straightforward maintenance",
+      "moderate_complexity_criteria": "Few runtime versions requiring moderate coordination and testing across environments",
+      "high_complexity_criteria": "Many runtime versions with extensive compatibility matrix and complex upgrade dependencies",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-018",
+      "question": "Are runtime upgrades tested regularly?",
+      "weight": 3.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Runtime upgrades are tested regularly with comprehensive test coverage",
+      "moderate_complexity_criteria": "Occasional testing of runtime upgrades with some gaps in coverage",
+      "high_complexity_criteria": "Rarely or never tested runtime changes, requiring significant validation before upgrades",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-019",
+      "question": "Any languages or runtimes nearing EOL?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(def |class |import |function |var |const |public )",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "No languages or runtimes approaching end-of-life, modern stack throughout",
+      "moderate_complexity_criteria": "Some components nearing EOL requiring planned modernization",
+      "high_complexity_criteria": "Many EOL or legacy languages and runtimes requiring urgent comprehensive updates",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-020",
+      "question": "Are dependency versions pinned?",
+      "weight": 3.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(requirements\\.txt|pom\\.xml|build\\.sbt|Gemfile|package-lock\\.json)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "All dependency versions are pinned with lock files, reproducible builds across environments",
+      "moderate_complexity_criteria": "Mixed pinned and unpinned dependencies requiring some version management improvements",
+      "high_complexity_criteria": "Unpinned dependencies causing inconsistent builds and complex version resolution",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-021",
+      "question": "Are custom libraries documented and versioned?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(def |class |import |function |var |const |public )",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Custom libraries are well-documented with clear versioning and API documentation",
+      "moderate_complexity_criteria": "Partial documentation with some undocumented functions and incomplete version tracking",
+      "high_complexity_criteria": "Custom libraries lack proper documentation and version management, requiring extensive reverse engineering",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-022",
+      "question": "Are external clients embedded in code?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(def |class |import |function |var |const |public )",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "External clients are abstracted behind interfaces, decoupled from business logic",
+      "moderate_complexity_criteria": "Mixed client abstraction with some embedded SDK dependencies",
+      "high_complexity_criteria": "Client code heavily embedded throughout requiring extensive decoupling refactoring",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-023",
+      "question": "Are environment-specific values hard-coded?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(localhost|127\\.0\\.0\\.1|dev|staging|prod|env\\.get|getenv)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "No hard-coded environment-specific values, fully externalized configuration",
+      "moderate_complexity_criteria": "Some hard-coded values with partial externalization requiring moderate refactoring",
+      "high_complexity_criteria": "Many hard-coded environment-specific values requiring extensive extraction to configuration",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-024",
+      "question": "Are configs externalized?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(config|Config|ENV|\\.yml|\\.yaml|\\.json|\\.properties|os\\.environ)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "All configurations are fully externalized with standard configuration management patterns",
+      "moderate_complexity_criteria": "Partial externalization with some configuration remaining in code",
+      "high_complexity_criteria": "Configurations hard-coded throughout requiring extensive extraction and refactoring",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-025",
+      "question": "Are secrets referenced in code?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "trivy",
+        "command_payload": "(password|secret|api_key|apikey|token|auth|credential)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "No secrets referenced directly in code, all using secure credential management systems",
+      "moderate_complexity_criteria": "Rarely some credentials in code with mostly secure secret management patterns",
+      "high_complexity_criteria": "Yes, credentials embedded directly in code requiring urgent security remediation",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-COD-026",
+      "question": "Config-only migration possible?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(def |class |import |function |var |const |public )",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Most workloads can migrate with configuration-only changes, minimal code refactoring",
+      "moderate_complexity_criteria": "Some workloads requiring moderate code changes alongside configuration updates",
+      "high_complexity_criteria": "Few workloads suitable for config-only migration, requiring extensive custom development",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    }
+  ]
+}

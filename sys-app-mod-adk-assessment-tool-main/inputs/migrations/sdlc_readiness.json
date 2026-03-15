@@ -1,0 +1,141 @@
+{
+  "migration_type": "sdlc_readiness",
+  "rules": [
+    {
+      "id": "MIG-SDL-001",
+      "question": "How are data workloads version-controlled?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(def |class |import |function |var |const |public )",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "All code and notebooks are in Git with standardized branching and clear version history",
+      "moderate_complexity_criteria": "Partial version control coverage with some assets in Git and others unmanaged",
+      "high_complexity_criteria": "No consistent version control; manual copies and ad-hoc storage dominate",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SDL-002",
+      "question": "Are prod deployments traceable to a commit/version?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(def |class |import |function |var |const |public )",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Deployments fully traceable to commit/version with automated tagging and release records",
+      "moderate_complexity_criteria": "Partial traceability with some manual tracking or gaps in release metadata",
+      "high_complexity_criteria": "Not traceable; deployments lack commit or version linkage and audit history",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SDL-003",
+      "question": "Are code reviews mandatory before merge?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(def |class |import |function |var |const |public )",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Code reviews always enforced with required approvals and automated checks",
+      "moderate_complexity_criteria": "Reviews required for some repos or branches only, with moderate enforcement",
+      "high_complexity_criteria": "Rarely or never enforced; direct merges and bypasses are common",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SDL-004",
+      "question": "Are CI/CD pipelines used for jobs, notebooks, infra?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(\\.github|\\.gitlab|\\.circleci|jenkins|travis|github|gitlab)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Fully automated CI/CD for jobs, notebooks, and infrastructure with standardized pipelines",
+      "moderate_complexity_criteria": "Partial CI/CD usage with manual steps or limited coverage across workloads",
+      "high_complexity_criteria": "CI/CD not used; manual deployments dominate with minimal automation",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SDL-005",
+      "question": "Are env-specific configs separated from code?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(config|Config|ENV|\\.yml|\\.yaml|\\.json|\\.properties|os\\.environ)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Environment-specific configs fully externalized and managed with standard config systems",
+      "moderate_complexity_criteria": "Mixed externalized and hard-coded configs requiring moderate cleanup",
+      "high_complexity_criteria": "Hard-coded environment configs throughout requiring extensive refactoring",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SDL-006",
+      "question": "What types of testing are performed?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Comprehensive unit, integration, and end-to-end testing with strong coverage",
+      "moderate_complexity_criteria": "Limited testing scope (mostly unit or smoke tests) with moderate gaps",
+      "high_complexity_criteria": "Minimal or no testing, high risk and extensive validation required",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SDL-007",
+      "question": "Are tests mandatory gates before prod?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Tests are mandatory gates before production with automated enforcement",
+      "moderate_complexity_criteria": "Gates applied inconsistently or only for some workloads",
+      "high_complexity_criteria": "Rarely enforced; deployments often bypass tests",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SDL-008",
+      "question": "Are lower-env test results reliable?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Lower-env test results are highly reliable and representative of production",
+      "moderate_complexity_criteria": "Partially reliable with some environment drift and moderate inconsistencies",
+      "high_complexity_criteria": "Not trusted due to significant drift and inconsistent results",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    }
+  ]
+}

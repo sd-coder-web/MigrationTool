@@ -1,0 +1,345 @@
+{
+  "migration_type": "security_and_governance",
+  "rules": [
+    {
+      "id": "MIG-SEC-001",
+      "question": "What authentication mechanisms are configured for users and service accounts?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "trivy",
+        "command_payload": "(auth|ldap|oauth|saml|keycloak|okta|entra|identityProvider|IAM)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Standard IAM or SSO with centralized authentication and minimal customization",
+      "moderate_complexity_criteria": "Mixed authentication mechanisms with some legacy components requiring moderate alignment",
+      "high_complexity_criteria": "Custom or legacy authentication requiring extensive re-architecture and migration effort",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SEC-002",
+      "question": "Which identity providers are integrated (e.g., LDAP, AD, Entra ID)?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "trivy",
+        "command_payload": "(auth|ldap|oauth|saml|keycloak|okta|entra|identityProvider|IAM)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Single modern identity provider using standard protocols with straightforward integration",
+      "moderate_complexity_criteria": "Multiple identity providers requiring moderate federation and synchronization effort",
+      "high_complexity_criteria": "Legacy or custom identity providers requiring complex integration and migration work",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SEC-003",
+      "question": "Are user identities federated or locally managed?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(def |class |import |function |var |const |public )",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Fully federated identities managed centrally through the identity provider",
+      "moderate_complexity_criteria": "Mixed federated and locally managed identities requiring moderate cleanup",
+      "high_complexity_criteria": "Locally managed identities with manual provisioning and fragmented lifecycle management",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SEC-004",
+      "question": "What role-based access control (RBAC) mechanisms are defined?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "trivy",
+        "command_payload": "(role|permission|grant|privilege|@admin|@read|@write|rbac)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Platform-native RBAC with standard roles and straightforward permission mapping",
+      "moderate_complexity_criteria": "Hybrid RBAC with some custom roles requiring moderate consolidation",
+      "high_complexity_criteria": "Custom RBAC logic embedded in code with complex permission structures",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SEC-005",
+      "question": "Are there custom authorization checks embedded in code or scripts?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "trivy",
+        "command_payload": "(auth|ldap|oauth|saml|keycloak|okta|entra|identityProvider|IAM)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "No custom authorization checks; access controlled by platform-native policies",
+      "moderate_complexity_criteria": "Few custom authorization checks with limited complexity",
+      "high_complexity_criteria": "Many embedded custom authorization checks across code and scripts",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SEC-006",
+      "question": "Is there a single source of truth for authorization policies?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "trivy",
+        "command_payload": "(\\.github|\\.gitlab|\\.circleci|jenkins|travis|github|gitlab)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Single source of truth for authorization policies with centralized management",
+      "moderate_complexity_criteria": "Partial centralization with some policies duplicated or divergent",
+      "high_complexity_criteria": "No single source of truth; policies scattered across systems",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SEC-007",
+      "question": "Are policies version-controlled or manually managed?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(\\.github|\\.gitlab|\\.circleci|jenkins|travis|github|gitlab)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Policies are fully version-controlled with review and audit trails",
+      "moderate_complexity_criteria": "Mixed manual and version-controlled policies requiring consolidation",
+      "high_complexity_criteria": "Policies are manually managed without version control or audit history",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SEC-008",
+      "question": "Are any policies enforced via custom code, UDFs, or scripts?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(\\.github|\\.gitlab|\\.circleci|jenkins|travis|github|gitlab)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "No custom code enforcement; policies are declarative and platform-managed",
+      "moderate_complexity_criteria": "Some custom scripts or UDFs enforcing policies with moderate complexity",
+      "high_complexity_criteria": "Extensive custom policy enforcement in code or UDFs requiring significant refactoring",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SEC-009",
+      "question": "Are alerts configured for unauthorized access attempts?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "trivy",
+        "command_payload": "(auth|ldap|oauth|saml|keycloak|okta|entra|identityProvider|IAM)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Automated alerts configured for unauthorized access with centralized monitoring",
+      "moderate_complexity_criteria": "Limited alerting coverage with some gaps in monitoring",
+      "high_complexity_criteria": "No alerting or only manual monitoring for unauthorized access attempts",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SEC-010",
+      "question": "How complex are masking/filtering conditions?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(def |class |import |function |var |const |public )",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Simple masking or filtering rules with straightforward conditions",
+      "moderate_complexity_criteria": "Moderate complexity rules with some conditional logic and exceptions",
+      "high_complexity_criteria": "Highly complex multi-attribute masking requiring advanced logic and maintenance",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SEC-011",
+      "question": "Is data encrypted at rest?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "trivy",
+        "command_payload": "(encrypt|cipher|secret|ssl|tls|https|certificate|keystore)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Data encrypted at rest with managed keys and standardized policies",
+      "moderate_complexity_criteria": "Partial encryption coverage with some legacy data unencrypted",
+      "high_complexity_criteria": "No encryption at rest, requiring significant remediation",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SEC-012",
+      "question": "Is data encrypted in transit?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "trivy",
+        "command_payload": "(encrypt|cipher|secret|ssl|tls|https|certificate|keystore)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Data encrypted in transit with TLS everywhere and enforced policies",
+      "moderate_complexity_criteria": "Partial TLS usage with some unencrypted paths requiring cleanup",
+      "high_complexity_criteria": "No consistent encryption in transit, major security remediation needed",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SEC-013",
+      "question": "Are encryption keys centrally managed?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "trivy",
+        "command_payload": "(encrypt|cipher|secret|ssl|tls|https|certificate|keystore)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Centrally managed encryption keys with standardized rotation and auditing",
+      "moderate_complexity_criteria": "Mixed key management with some centralized and some local practices",
+      "high_complexity_criteria": "Locally managed keys without centralized governance or consistent rotation",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SEC-014",
+      "question": "Are encryption standards enforced uniformly?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "trivy",
+        "command_payload": "(encrypt|cipher|secret|ssl|tls|https|certificate|keystore)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Encryption standards enforced uniformly across systems with clear policy compliance",
+      "moderate_complexity_criteria": "Partial enforcement with some exceptions requiring moderate remediation",
+      "high_complexity_criteria": "Inconsistent enforcement with many gaps and noncompliant systems",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SEC-015",
+      "question": "How are secrets stored today?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "trivy",
+        "command_payload": "(password|secret|api_key|apikey|token|auth|credential)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Secrets stored in vault or key management systems with standardized access controls",
+      "moderate_complexity_criteria": "Mixed storage with some secrets in vaults and some in less secure locations",
+      "high_complexity_criteria": "Secrets stored in files or environment variables requiring extensive remediation",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SEC-016",
+      "question": "Are secrets hardcoded in code or configs?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "trivy",
+        "command_payload": "(password|secret|api_key|apikey|token|auth|credential)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "No secrets hardcoded in code or configs, all managed securely",
+      "moderate_complexity_criteria": "Few hardcoded secrets requiring targeted cleanup",
+      "high_complexity_criteria": "Many hardcoded secrets across code and configs requiring extensive remediation",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SEC-017",
+      "question": "Is secret rotation automated?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "trivy",
+        "command_payload": "(password|secret|api_key|apikey|token|auth|credential)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Secret rotation automated with scheduled policies and audit logging",
+      "moderate_complexity_criteria": "Manual rotation processes with moderate operational overhead",
+      "high_complexity_criteria": "No regular rotation or ad-hoc rotation requiring major process improvements",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SEC-018",
+      "question": "Are secrets scoped per environment?",
+      "weight": 3.0,
+      "analysis_strategy": {
+        "tool": "trivy",
+        "command_payload": "(password|secret|api_key|apikey|token|auth|credential)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Secrets scoped per environment with clear separation and access boundaries",
+      "moderate_complexity_criteria": "Partial scoping with some shared secrets requiring moderate cleanup",
+      "high_complexity_criteria": "Shared secrets across environments creating high risk and complex remediation",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SEC-019",
+      "question": "Are access logs available for secret usage?",
+      "weight": 3.0,
+      "analysis_strategy": {
+        "tool": "trivy",
+        "command_payload": "(password|secret|api_key|apikey|token|auth|credential)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Access logs available for secret usage with centralized logging and monitoring",
+      "moderate_complexity_criteria": "Limited or partial access logging with gaps in visibility",
+      "high_complexity_criteria": "No access logs for secret usage, requiring major observability improvements",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-SEC-020",
+      "question": "How are third-party credentials managed?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "trivy",
+        "command_payload": "(password|secret|api_key|apikey|token|auth|credential)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Third-party credentials stored in vaults with standardized access and rotation",
+      "moderate_complexity_criteria": "Mixed management with some vaulted and some manually stored credentials",
+      "high_complexity_criteria": "Hardcoded or unmanaged credentials requiring extensive cleanup",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    }
+  ]
+}

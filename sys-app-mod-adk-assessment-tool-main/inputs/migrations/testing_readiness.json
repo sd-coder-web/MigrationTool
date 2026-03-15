@@ -1,0 +1,243 @@
+{
+  "migration_type": "testing_readiness",
+  "rules": [
+    {
+      "id": "MIG-TES-001",
+      "question": "What types of testing are performed for data workloads?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Comprehensive unit, integration, regression, data quality, performance, and security testing",
+      "moderate_complexity_criteria": "Some testing types covered with moderate gaps in coverage",
+      "high_complexity_criteria": "Minimal or ad hoc testing requiring extensive improvements",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-TES-002",
+      "question": "At what stages of the SDLC are tests executed?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Tests executed in dev, pre-deploy, and post-deploy stages with consistent coverage",
+      "moderate_complexity_criteria": "Tests executed in some stages only with moderate gaps",
+      "high_complexity_criteria": "Mostly post-deploy testing with limited earlier validation",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-TES-003",
+      "question": "Are testing standards defined and consistently applied?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Testing standards clearly defined and consistently enforced across teams",
+      "moderate_complexity_criteria": "Informal standards with inconsistent adoption",
+      "high_complexity_criteria": "No testing standards or enforcement",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-TES-004",
+      "question": "Are unit tests implemented for transformation logic?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Comprehensive unit tests for transformation logic with strong coverage",
+      "moderate_complexity_criteria": "Partial unit test coverage requiring moderate expansion",
+      "high_complexity_criteria": "Little or no unit testing for transformations",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-TES-005",
+      "question": "Are unit tests required before merge/promotion?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Unit tests are mandatory gates before merge or promotion",
+      "moderate_complexity_criteria": "Unit tests are a soft requirement with inconsistent enforcement",
+      "high_complexity_criteria": "Unit tests not required before merge or promotion",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-TES-006",
+      "question": "Is regression testing performed on changes?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Regression testing always performed on changes with consistent coverage",
+      "moderate_complexity_criteria": "Regression testing performed sometimes with gaps",
+      "high_complexity_criteria": "Regression testing never performed",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-TES-007",
+      "question": "Is performance testing done pre-production?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Performance testing always done pre-production with clear baselines",
+      "moderate_complexity_criteria": "Performance testing done occasionally with limited coverage",
+      "high_complexity_criteria": "Performance testing never done pre-production",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-TES-008",
+      "question": "Are SLAs/SLOs validated as part of testing?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "SLAs and SLOs explicitly validated as part of testing",
+      "moderate_complexity_criteria": "Informal SLA/SLO validation with incomplete coverage",
+      "high_complexity_criteria": "SLAs and SLOs not validated in testing",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-TES-009",
+      "question": "How is data volume growth tested?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Data volume growth is simulated and stress-tested",
+      "moderate_complexity_criteria": "Data growth is estimated with limited validation",
+      "high_complexity_criteria": "Data volume growth not tested",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-TES-010",
+      "question": "Are access controls, masking, RLS/CLS tested?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Access controls, masking, and RLS/CLS fully tested",
+      "moderate_complexity_criteria": "Partial testing of access controls and masking",
+      "high_complexity_criteria": "Access controls and masking not tested",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-TES-011",
+      "question": "Are security tests automated?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Security tests fully automated with consistent coverage",
+      "moderate_complexity_criteria": "Mixed automated and manual security testing",
+      "high_complexity_criteria": "Manual security testing only",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-TES-012",
+      "question": "Are tests automated and integrated into CI/CD?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Tests automated and fully integrated into CI/CD pipelines",
+      "moderate_complexity_criteria": "Partial integration with some manual steps or gaps",
+      "high_complexity_criteria": "Tests not integrated into CI/CD",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-TES-013",
+      "question": "Do test failures block deployments?",
+      "weight": 5.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Test failures are hard gates that block deployments",
+      "moderate_complexity_criteria": "Soft gates with overrides allowed under certain conditions",
+      "high_complexity_criteria": "No blocking; deployments proceed despite test failures",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-TES-014",
+      "question": "How are test results tracked over time?",
+      "weight": 3.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Test results tracked with dashboards, trends, and historical analysis",
+      "moderate_complexity_criteria": "Test results tracked in logs only with limited visibility",
+      "high_complexity_criteria": "Test results not tracked over time",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    }
+  ]
+}

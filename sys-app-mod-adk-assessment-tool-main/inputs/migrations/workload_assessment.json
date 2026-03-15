@@ -1,0 +1,107 @@
+{
+  "migration_type": "workload_assessment",
+  "rules": [
+    {
+      "id": "MIG-WOR-001",
+      "question": "Is custom ingestion logic embedded in Spark jobs?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(def |class |import |function |var |const |public )",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "No custom ingestion logic embedded; standard ingestion patterns only",
+      "moderate_complexity_criteria": "Some custom ingestion logic requiring moderate refactoring",
+      "high_complexity_criteria": "Heavy custom ingestion logic requiring significant rewrite",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-WOR-002",
+      "question": "Are ingestion configs externalized?",
+      "weight": 3.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(config|Config|ENV|\\.yml|\\.yaml|\\.json|\\.properties|os\\.environ)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Ingestion configs fully externalized with standard configuration management",
+      "moderate_complexity_criteria": "Mixed externalized and hard-coded configs requiring moderate cleanup",
+      "high_complexity_criteria": "Hard-coded ingestion configs requiring extensive refactoring",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-WOR-003",
+      "question": "Can ingestion be tested end-to-end?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "End-to-end ingestion testing fully available with reliable coverage",
+      "moderate_complexity_criteria": "Limited end-to-end testing with partial coverage",
+      "high_complexity_criteria": "No end-to-end ingestion testing available",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-WOR-004",
+      "question": "Are upstream systems available for non\u2011prod testing?",
+      "weight": 3.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Upstream systems available for non-prod testing with stable connectivity",
+      "moderate_complexity_criteria": "Limited upstream availability or partial mocks requiring moderate effort",
+      "high_complexity_criteria": "No upstream system access for non-prod testing",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-WOR-005",
+      "question": "Are test data refreshes automated?",
+      "weight": 2.0,
+      "analysis_strategy": {
+        "tool": "grep",
+        "command_payload": "(@Test|@pytest|describe|it\\(|test_|_test|TestCase|unittest|spec\\.js)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "Test data refreshes automated with scheduled pipelines",
+      "moderate_complexity_criteria": "Mixed automated and manual refresh processes",
+      "high_complexity_criteria": "Manual test data refreshes only",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    },
+    {
+      "id": "MIG-WOR-006",
+      "question": "Special authentication mechanisms?",
+      "weight": 4.0,
+      "analysis_strategy": {
+        "tool": "trivy",
+        "command_payload": "(\\.github|\\.gitlab|\\.circleci|jenkins|travis|github|gitlab)",
+        "target_files": ["**/*"]
+      },
+      "low_complexity_criteria": "No special authentication mechanisms; standard auth only",
+      "moderate_complexity_criteria": "Some special authentication requiring moderate integration effort",
+      "high_complexity_criteria": "Extensive special authentication mechanisms requiring complex integration",
+      "scoring_mapping": {
+        "if_found": 1.0,
+        "if_not_found": 0.0
+      }
+    }
+  ]
+}
